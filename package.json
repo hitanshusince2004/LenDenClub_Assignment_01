@@ -1,0 +1,32 @@
+{
+  "name": "secure-user-profile-access-control",
+  "version": "1.0.0",
+  "description": "A complete end-to-end secure authentication system with encrypted user profiles, JWT-based access control, and comprehensive security measures.",
+  "main": "backend/server.js",
+  "scripts": {
+    "backend": "cd backend && npm start",
+    "frontend": "cd frontend && npm start",
+    "install-all": "cd backend && npm install && cd ../frontend && npm install",
+    "test": "cd backend && npm test"
+  },
+  "keywords": [
+    "authentication",
+    "security",
+    "jwt",
+    "encryption",
+    "react",
+    "nodejs",
+    "express",
+    "mongodb",
+    "aes-256"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

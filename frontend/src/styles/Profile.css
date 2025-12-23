@@ -1,0 +1,127 @@
+/* Profile Page Styles */
+
+.profile-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 20px;
+}
+
+.profile-box {
+  background: white;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 500px;
+}
+
+.profile-box h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-item label {
+  color: #555;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.profile-item p {
+  color: #333;
+  font-size: 16px;
+  padding: 12px;
+  background-color: #f9f9f9;
+  border-left: 4px solid #667eea;
+  border-radius: 4px;
+  margin: 0;
+  word-break: break-all;
+}
+
+.aadhaar-number {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+
+.profile-item small {
+  color: #888;
+  font-size: 12px;
+  margin-top: -4px;
+}
+
+.logout-btn {
+  padding: 12px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top: 20px;
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+}
+
+.loading-message {
+  text-align: center;
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.error-message {
+  background-color: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 5px;
+  font-size: 14px;
+  border-left: 4px solid #c33;
+  text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .profile-box {
+    padding: 30px 20px;
+  }
+
+  .profile-box h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .profile-item p {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .logout-btn {
+    padding: 10px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "projectName": "Secure User Profile & Access Control System",
+  "version": "1.0.0",
+  "description": "End-to-end secure authentication system with encrypted user profiles and JWT access control",
+  "apiBaseUrl": "http://localhost:5000",
+  "endpoints": {
+    "health": {
+      "path": "/health",
+      "method": "GET",
+      "description": "Server health check",
+      "protected": false,
+      "example": "GET http://localhost:5000/health"
+    },
+    "authentication": {
+      "register": {
+        "path": "/api/auth/register",
+        "method": "POST",
+        "description": "Register a new user account",
+        "protected": false,
+        "requestBody": {
+          "name": "string (required)",
+          "email": "string (required, unique)",
+          "password": "string (required, min 6 chars)",
+          "aadhaarNumber": "string (required, 12 digits)"
+        },
+        "successResponse": {
+          "status": 201,
+          "body": {
+            "success": true,
+            "message": "User registered successfully",
+            "data": {
+              "userId": "string",
+              "name": "string",
+              "email": "string",
+              "token": "string (JWT)"
+            }
+          }
+        },
+        "errorResponse": {
+          "status": 400,
+          "body": {
+            "success": false,
+            "message": "error message"
+          }
+        },
+        "example": {
+          "curl": "curl -X POST http://localhost:5000/api/auth/register -H 'Content-Type: application/json' -d '{\"name\":\"John\",\"email\":\"john@example.com\",\"password\":\"pass123\",\"aadhaarNumber\":\"123456789012\"}'",
+          "request": {
+            "name": "John Doe",
+            "email": "john@example.com",
+            "password": "password123",
+            "aadhaarNumber": "123456789012"
+          }
+        }
+      },
+      "login": {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "description": "Login with email and password",
+        "protected": false,
+        "requestBody": {
+          "email": "string (required)",
+          "password": "string (required)"
+        },
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "message": "Logged in successfully",
+            "data": {
+              "userId": "string",
+              "name": "string",
+              "email": "string",
+              "token": "string (JWT)"
+            }
+          }
+        },
+        "errorResponse": {
+          "status": 401,
+          "body": {
+            "success": false,
+            "message": "Invalid email or password"
+          }
+        },
+        "example": {
+          "curl": "curl -X POST http://localhost:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"john@example.com\",\"password\":\"password123\"}'",
+          "request": {
+            "email": "john@example.com",
+            "password": "password123"
+          }
+        }
+      }
+    },
+    "profile": {
+      "getProfile": {
+        "path": "/api/profile",
+        "method": "GET",
+        "description": "Get authenticated user's profile (Protected)",
+        "protected": true,
+        "authentication": "Bearer <JWT_TOKEN>",
+        "headers": {
+          "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        },
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "message": "Profile retrieved successfully",
+            "data": {
+              "userId": "string",
+              "name": "string",
+              "email": "string",
+              "aadhaarNumber": "string (decrypted)",
+              "createdAt": "ISO8601 date"
+            }
+          }
+        },
+        "errorResponses": [
+          {
+            "status": 401,
+            "message": "No token provided. Please login first.",
+            "condition": "Missing authorization header"
+          },
+          {
+            "status": 401,
+            "message": "Token has expired",
+            "condition": "JWT token expired"
+          },
+          {
+            "status": 401,
+            "message": "Invalid token",
+            "condition": "Malformed JWT token"
+          },
+          {
+            "status": 404,
+            "message": "User not found",
+            "condition": "User deleted from database"
+          }
+        ],
+        "example": {
+          "curl": "curl -X GET http://localhost:5000/api/profile -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'",
+          "headers": {
+            "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        }
+      }
+    }
+  },
+  "authenticationFlow": {
+    "registration": [
+      "1. User fills registration form (name, email, password, aadhaar)",
+      "2. Frontend validates input locally",
+      "3. Send POST to /api/auth/register",
+      "4. Backend validates input",
+      "5. Hash password with bcrypt",
+      "6. Encrypt aadhaar with AES-256",
+      "7. Save user to MongoDB",
+      "8. Generate JWT token",
+      "9. Return token to frontend",
+      "10. Frontend stores token in localStorage",
+      "11. Redirect to profile page"
+    ],
+    "login": [
+      "1. User enters email and password",
+      "2. Frontend validates input",
+      "3. Send POST to /api/auth/login",
+      "4. Backend finds user by email",
+      "5. Compare password with bcrypt",
+      "6. Generate JWT token",
+      "7. Return token to frontend",
+      "8. Frontend stores token in localStorage",
+      "9. Redirect to profile page"
+    ],
+    "profileAccess": [
+      "1. User navigates to /profile",
+      "2. Frontend checks localStorage for token",
+      "3. If no token, redirect to /login",
+      "4. If token exists, add to Authorization header",
+      "5. Send GET to /api/profile",
+      "6. Middleware validates token",
+      "7. Extract userId from token",
+      "8. Fetch user from database",
+      "9. Decrypt aadhaar",
+      "10. Return profile data",
+      "11. Frontend displays decrypted aadhaar"
+    ]
+  },
+  "errorCodes": {
+    "400": "Bad Request - Invalid input or missing fields",
+    "401": "Unauthorized - Missing or invalid authentication token",
+    "404": "Not Found - Resource does not exist",
+    "500": "Internal Server Error - Server-side error"
+  },
+  "securityFeatures": {
+    "passwordSecurity": {
+      "algorithm": "bcryptjs",
+      "saltRounds": 10,
+      "neverReturned": true
+    },
+    "tokenSecurity": {
+      "algorithm": "HS256",
+      "expiration": "1h",
+      "placement": "Authorization header"
+    },
+    "dataSecurity": {
+      "aadhaar": {
+        "algorithm": "AES-256-CBC",
+        "keyDerivation": "SHA-256",
+        "ivGeneration": "Random (16 bytes)",
+        "encoding": "Base64"
+      }
+    },
+    "validation": {
+      "emailFormat": "RFC 5322",
+      "aadhaarFormat": "12 digits",
+      "passwordMinLength": 6
+    }
+  },
+  "environmentVariables": {
+    "MONGODB_URI": {
+      "description": "MongoDB connection string",
+      "example": "mongodb://localhost:27017/secure-profile-db",
+      "required": true
+    },
+    "JWT_SECRET": {
+      "description": "Secret key for JWT signing",
+      "example": "your-secret-key-minimum-32-characters",
+      "required": true,
+      "minLength": 32
+    },
+    "JWT_EXPIRATION": {
+      "description": "JWT token expiration time",
+      "example": "1h",
+      "required": false,
+      "default": "1h"
+    },
+    "ENCRYPTION_KEY": {
+      "description": "Secret key for AES-256 encryption",
+      "example": "your-encryption-key-minimum-32-characters",
+      "required": true,
+      "minLength": 32
+    },
+    "PORT": {
+      "description": "Server port",
+      "example": "5000",
+      "required": false,
+      "default": "5000"
+    },
+    "NODE_ENV": {
+      "description": "Node environment",
+      "example": "development|production",
+      "required": false,
+      "default": "development"
+    }
+  },
+  "testingInformation": {
+    "framework": "Jest",
+    "testFiles": 3,
+    "totalTestCases": 25,
+    "coverage": {
+      "encryption": "8 tests",
+      "tokenUtils": "10+ tests",
+      "authMiddleware": "8+ tests"
+    },
+    "runCommand": "npm test"
+  },
+  "deploymentNotes": {
+    "backend": [
+      "Change JWT_SECRET to a strong random value",
+      "Change ENCRYPTION_KEY to a strong random value",
+      "Use production MongoDB URL",
+      "Enable HTTPS/TLS",
+      "Set NODE_ENV to production",
+      "Use httpOnly cookies instead of localStorage",
+      "Enable rate limiting",
+      "Configure CORS restrictions"
+    ],
+    "frontend": [
+      "Update API_BASE_URL to production backend",
+      "Use httpOnly cookies instead of localStorage",
+      "Enable HTTPS",
+      "Configure CSP headers"
+    ],
+    "database": [
+      "Use MongoDB Atlas for managed service",
+      "Enable authentication",
+      "Use IP whitelisting",
+      "Regular backups",
+      "Enable encryption at rest"
+    ]
+  }
+}
